@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" id="meta-theme">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="touchgames">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F172A'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%2310B981' stroke-width='24'/%3E%3Ccircle cx='256' cy='256' r='64' fill='%2310B981'/%3E%3C/svg%3E">
+<link rel="manifest" id="pwa-manifest">
+<title>touchgames</title>
+<script>
+  (function() {
+    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F172A'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%2310B981' stroke-width='24'/%3E%3Ccircle cx='256' cy='256' r='64' fill='%2310B981'/%3E%3C/svg%3E";
+    const manifest = {
+      name: "touchgames",
+      short_name: "touchgames",
+      start_url: window.location.href.split("?")[0],
+      display: "standalone",
+      orientation: "portrait",
+      background_color: "#FFFFFF",
+      theme_color: "#FFFFFF",
+      icons: [
+        { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+        { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+    const link = document.getElementById("pwa-manifest");
+    if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+  })();
+</script>
+<style>
+  :root {
+    --outer-bg: #E2E8F0;
+    --bg: #FFFFFF;
+    --surface: #F8FAFC;
+    --surface-soft: #F1F5F9;
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #0F172A;
+    --muted: #64748B;
+    --accent: #059669;
+    --accent-fg: #FFFFFF;
+    --amber: #D97706;
+    --red: #DC2626;
+    --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  }
+
+  body.theme-dark {
+    --outer-bg: #05070C;
+    --bg: #0A0E17;
+    --surface: #131926;
+    --surface-soft: #1A2234;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #F8FAFC;
+    --muted: #8E9CB2;
+    --accent: #10B981;
+    --accent-fg: #042F1E;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    height: 100%;
+    background: var(--outer-bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .shell {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (min-width: 500px) {
+    body { display: flex; align-items: center; justify-content: center; }
+    .shell {
+      height: min(850px, 94dvh);
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+  .brand span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill:active { transform: scale(0.95); }
+  .pill.active-pill { border-color: var(--accent); color: var(--accent); }
+  .pill-exit { color: var(--red); border-color: rgba(220,38,38,0.3); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+  .dot.online { background: var(--accent); }
+
+  .view {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 24px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .view.active { display: flex; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 15px;
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+  input[type="text"], input[type="url"] {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    font-family: inherit;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 15px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.08s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); }
+  .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+  .btn-exit { background: rgba(220,38,38,0.1); color: var(--red); border: 1.5px solid rgba(220,38,38,0.35); }
+  .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 12px; }
+
+  .avatar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .avatar-current {
+    width: 48px; height: 48px; border-radius: 15px;
+    background: var(--surface-soft); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .emoji-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .emoji-item {
+    aspect-ratio: 1; border-radius: 12px; background: var(--surface-soft);
+    border: 1.5px solid transparent; font-size: 19px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .emoji-item.selected { border-color: var(--accent); background: rgba(16,185,129,0.14); }
+
+  .cat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-pill {
+    padding: 10px 12px; border-radius: 13px; background: var(--surface-soft);
+    border: 1.5px solid transparent; color: var(--text);
+    font-size: 13px; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .cat-pill.selected { border-color: var(--accent); color: var(--accent); }
+
+  .len-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .len-pill {
+    padding: 8px; border-radius: 11px; background: var(--surface-soft);
+    border: 1.5px solid transparent; color: var(--text);
+    font-size: 12px; font-weight: 700; text-align: center; cursor: pointer;
+  }
+  .len-pill.selected { border-color: var(--accent); color: var(--accent); }
+
+  .row-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 13px; background: var(--surface-soft);
+    margin-bottom: 7px;
+  }
+  .row-left { display: flex; align-items: center; gap: 10px; }
+  .mini-ava {
+    width: 32px; height: 32px; border-radius: 10px; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .progress-line {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    text-align: center;
+  }
+  .cat-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .question-text {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.38;
+    margin-bottom: 12px;
+  }
+  .hl-input-box {
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .hl-input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--amber);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    font-family: inherit;
+  }
+  .hl-input:focus {
+    border-color: var(--accent);
+  }
+  .hl-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-top: 5px;
+  }
+  .hl-status.ok {
+    color: var(--accent);
+  }
+
+  .countdown-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .bar-track {
+    flex: 1;
+    height: 7px;
+    background: var(--surface-soft);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transition: width 0.2s linear;
+  }
+  .sec-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .smiley-push-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+  .push-card {
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 0.06s, border-color 0.12s;
+  }
+  .push-card:active { transform: scale(0.98); }
+  .push-card.mine { border-color: var(--accent); }
+  .push-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .push-track {
+    position: relative;
+    height: 28px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    overflow: hidden;
+  }
+  .push-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(16, 185, 129, 0.16);
+    transition: width 0.18s ease-out;
+  }
+  .push-runner {
+    position: relative;
+    font-size: 20px;
+    transition: margin-left 0.18s ease-out;
+    z-index: 2;
+  }
+  .push-voters {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    z-index: 2;
+  }
+
+  .ready-bar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 14px;
+  }
+  .ready-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .r-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--amber);
+  }
+  .r-pill.ok {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(16,185,129,0.1);
+  }
+
+  /* KREATIVE AUSWERTUNG */
+  .hero-award {
+    background: linear-gradient(135deg, rgba(5, 150, 105, 0.14), rgba(217, 119, 6, 0.12));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  body.theme-dark .hero-award {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.12));
+  }
+  .award-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+  .award-winner {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .award-roast {
+    font-size: 13.5px;
+    line-height: 1.48;
+    margin-top: 6px;
+  }
+  .superlative-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sup-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 10px 12px;
+  }
+  .sup-role {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .sup-val {
+    font-size: 13.5px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+  .sup-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .meter-track {
+    width: 72px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-right: 4px;
+  }
+  .chronicle-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+  }
+  .chronicle-q {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-bottom: 5px;
+  }
+  .chronicle-meta {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .chronicle-notes {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .modal-bg {
+    position: absolute; inset: 0; background: rgba(6,9,15,0.75);
+    z-index: 60; display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 18px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="theme-light">
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13" stroke="#059669" stroke-opacity="0.45" stroke-width="2"/>
+        <circle cx="16" cy="16" r="5" fill="#059669"/>
+      </svg>
+      <div>touch<span>games</span></div>
+    </div>
+    <div class="header-right">
+      <button class="pill" id="theme-btn" onclick="toggleTheme()">Schwarz</button>
+      <button class="pill active-pill" id="voice-btn" onclick="toggleVoice()">Stimme: An</button>
+      <button class="pill" onclick="openOnlineModal()">
+        <span class="dot" id="net-dot"></span>
+        <span id="net-label">Lokal</span>
+      </button>
+      <button class="pill pill-exit hidden" id="hdr-exit-btn" onclick="exitGame()">Exit</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: START -->
+  <div id="view-entry" class="view active">
+    <div class="card">
+      <span class="label">Dein Name &amp; Smiley</span>
+      <div class="avatar-row">
+        <div class="avatar-current" id="my-avatar-preview">😎</div>
+        <div style="flex:1">
+          <input type="text" id="player-name" maxlength="16" placeholder="Name eingeben...">
+        </div>
+      </div>
+      <div class="emoji-row" id="emoji-grid"></div>
+    </div>
+
+    <div class="card">
+      <span class="label">Runde starten</span>
+      <button class="btn btn-primary" onclick="createRoom()">Raum erstellen</button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="text" id="join-code" maxlength="4" placeholder="CODE" style="text-transform:uppercase; letter-spacing:2px; text-align:center;">
+        <button class="btn btn-soft" style="width:auto; padding:0 18px;" onclick="joinRoom()">Beitreten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: LOBBY -->
+  <div id="view-lobby" class="view">
+    <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <span class="label" style="margin-bottom:2px;">Raum-Code</span>
+        <div style="font-size:24px; font-weight:800; letter-spacing:3px; color:var(--accent);" id="lobby-code">----</div>
+      </div>
+      <button class="btn btn-soft btn-sm" style="width:auto;" onclick="copyInviteLink()">Link teilen</button>
+    </div>
+
+    <div class="card">
+      <span class="label">Kategorie &amp; Rundenl&auml;nge</span>
+      <div class="cat-row" id="cat-grid"></div>
+      <div class="len-row" id="len-grid">
+        <button class="len-pill" id="len-5" onclick="selectLength(5)">5 Fragen</button>
+        <button class="len-pill selected" id="len-8" onclick="selectLength(8)">8 Fragen</button>
+        <button class="len-pill" id="len-12" onclick="selectLength(12)">12 Fragen</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:11px; color:var(--muted);">
+        <span id="pool-memory-info">Bereits gefragt: 0</span>
+        <button class="pill" style="padding:4px 8px; font-size:10px;" onclick="resetQuestionHistory()">Verlauf leeren</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="label" style="margin:0;">Mitspieler (<span id="player-count">1</span>)</span>
+        <button class="pill" onclick="addAiPlayer()">+ KI-Spieler</button>
+      </div>
+      <div id="lobby-players"></div>
+      <button class="btn btn-primary" style="margin-top:10px;" id="btn-start-game" onclick="startGame()">Spiel starten</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: FRAGEN-RUNDE -->
+  <div id="view-game" class="view">
+    <div class="progress-line">
+      <span id="round-badge">Frage 1 von 8</span>
+      <span id="q-cat-badge" style="color:var(--accent);">WITZIG</span>
+    </div>
+
+    <div class="question-box">
+      <div class="question-text" id="q-text">Lade Frage...</div>
+
+      <!-- PFLICHT-EINGABE FÜR HASS / LIEBE (ohne Eingabe geht es nicht weiter!) -->
+      <div class="hl-input-box hidden" id="hl-input-box">
+        <input type="text" class="hl-input" id="hl-answer-input" maxlength="120" placeholder="Pflicht: Was geht dir bei 🖤 durch den Kopf? (min. 2 Zeichen)" oninput="onHateLoveInput()">
+        <div class="hl-status" id="hl-status">Pflichtfeld: Ohne eigenen Eintrag geht es nicht weiter!</div>
+      </div>
+
+      <div class="countdown-row">
+        <div class="bar-track" style="margin:0;"><div class="bar-fill" id="timer-bar"></div></div>
+        <span class="sec-badge" id="timer-sec">7s</span>
+      </div>
+
+      <div class="smiley-push-list" id="smiley-push-list"></div>
+    </div>
+
+    <div class="ready-bar-card">
+      <span class="label" style="margin-bottom:6px;">Bereit f&uuml;r n&auml;chste Runde?</span>
+      <div class="ready-pills" id="ready-pills"></div>
+      <button class="btn btn-primary btn-sm" id="btn-ready" onclick="toggleReady()">Bereit f&uuml;r n&auml;chste Runde</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: UMFANGREICHE LOGISCHE & KREATIVE AUSWERTUNG -->
+  <div id="view-summary" class="view">
+    <div class="card">
+      <span class="label">Gesamt-Zeugnis &amp; Gruppen-Awards</span>
+      <div class="hero-award">
+        <div class="award-title">&#x1F3C6; Gruppen-Mastermind</div>
+        <div class="award-winner" id="winner-name">Name</div>
+        <div class="award-roast" id="award-roast">...</div>
+      </div>
+
+      <div class="superlative-grid" id="superlative-grid"></div>
+
+      <button class="btn btn-soft btn-sm" onclick="speakSummary()">Komplette Auswertung vorlesen</button>
+    </div>
+
+    <div class="card">
+      <span class="label">Rangliste &amp; Treffer-Analyse</span>
+      <div id="summary-players"></div>
+    </div>
+
+    <div class="card">
+      <span class="label">Runden-Chronik &amp; Antworten</span>
+      <div id="summary-chronicle"></div>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-primary" onclick="backToLobby()">Neue Runde</button>
+      <button class="btn btn-exit" onclick="exitGame()">Exit</button>
+    </div>
+  </div>
+
+  <!-- ONLINE MODAL -->
+  <div id="online-modal" class="modal-bg">
+    <div class="modal-box">
+      <div style="font-size:16px; font-weight:800; margin-bottom:6px;">Online-Verbindung (Firebase)</div>
+      <p style="font-size:13px; color:var(--muted); line-height:1.45; margin-bottom:12px;">
+        Firebase Realtime Database URL eintragen, damit alle Mitspieler live synchron spielen.
+      </p>
+      <input type="url" id="firebase-url-input" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app">
+      <div id="firebase-test-msg" style="font-size:12px; margin:8px 0; color:var(--accent);"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="saveFirebaseUrl()">Speichern</button>
+        <button class="btn btn-soft btn-sm" onclick="closeOnlineModal()">Schlie&szlig;en</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {
+  emojis: ["😎","😂","🦊","🦁","🔥","👑","👾","🤖","🦄","🍕","🚀","💎"],
+  categories: [
+    { id: "witzig", title: "😂 Witzig" },
+    { id: "charakter", title: "🧠 Charakter" },
+    { id: "freunde", title: "🎉 Freunde" },
+    { id: "beziehung", title: "❤️ Beziehung" },
+    { id: "alltag", title: "☕ Alltag" },
+    { id: "dumm", title: "🤪 Dumm" },
+    { id: "suess", title: "🥹 Süüß" },
+    { id: "party", title: "🥳 Party" },
+    { id: "wahrheit_pflicht", title: "🎭 Wahrheit oder Pflicht" },
+    { id: "hass_liebe", title: "🖤 Liebe" },
+    { id: "teufel", title: "😈 Teufel" },
+    { id: "all", title: "🎲 Gemischt" }
+  ],
+  questions: {
+    witzig: [
+      { cat: "Witzig", q: "Wer von euch sagt 'Bin gleich da', obwohl noch nicht mal die Schuhe an sind?" },
+      { cat: "Witzig", q: "Wer von euch lacht in komplett unpassenden Momenten zuerst los?" },
+      { cat: "Witzig", q: "Wer von euch hat die wildesten Suchanfragen im Handy-Verlauf?" },
+      { cat: "Witzig", q: "Wer von euch schickt Sprachnachrichten, die länger als ein Podcast sind?" },
+      { cat: "Witzig", q: "Wer von euch bestellt im Restaurant immer das Gleiche, weil die Auswahl überfordert?" },
+      { cat: "Witzig", q: "Wer von euch lässt das Handy regelmäßig bis auf 1 % Akku leer laufen?" },
+      { cat: "Witzig", q: "Wer von euch schreibt 'Haha' mit völlig ernstem Gesicht?" },
+      { cat: "Witzig", q: "Wer von euch braucht am längsten für ein einziges Foto?" },
+      { cat: "Witzig", q: "Wer von euch redet im Schlaf oder gibt seltsame Laute von sich?" },
+      { cat: "Witzig", q: "Wer von euch bestellt Essen und bereut die Wahl schon, bevor der Fahrer klingelt?" },
+      { cat: "Witzig", q: "Wer von euch macht beim Singen im Auto die lauteste Show?" },
+      { cat: "Witzig", q: "Wer von euch vergisst mitten im Satz, was er eigentlich sagen wollte?" }
+    ],
+    charakter: [
+      { cat: "Charakter", q: "Wer von euch gibt einen eigenen Fehler am schwersten zu?" },
+      { cat: "Charakter", q: "Wer von euch bewahrt bei echtem Stress am besten einen kühlen Kopf?" },
+      { cat: "Charakter", q: "Wer von euch merkt sofort, wenn jemand nicht ganz ehrlich ist?" },
+      { cat: "Charakter", q: "Wer von euch entscheidet am ehesten komplett aus dem Bauch heraus?" },
+      { cat: "Charakter", q: "Wer von euch ist heimlich am ehrgeizigsten von allen?" },
+      { cat: "Charakter", q: "Wer von euch kann ein Geheimnis wirklich für immer für sich behalten?" },
+      { cat: "Charakter", q: "Wer von euch sagt am ehesten direkt ins Gesicht, was andere nur denken?" },
+      { cat: "Charakter", q: "Wer von euch denkt abends im Bett noch stundenlang über alte Gespräche nach?" },
+      { cat: "Charakter", q: "Wer von euch lässt sich am wenigsten von anderen beeinflussen?" },
+      { cat: "Charakter", q: "Wer von euch wird bei Ungerechtigkeit am schnellsten richtig sauer?" },
+      { cat: "Charakter", q: "Wer von euch wirkt nach außen ruhig, obwohl innen alles kocht?" },
+      { cat: "Charakter", q: "Wer von euch würde im Notfall als Erster die Führung übernehmen?" }
+    ],
+    freunde: [
+      { cat: "Freunde", q: "Wer von euch würde spontan ohne Koffer in den nächsten Flieger steigen?" },
+      { cat: "Freunde", q: "Wer von euch verlegt auf Partys als Erstes Jacke, Handy oder Schlüssel?" },
+      { cat: "Freunde", q: "Wer von euch kennt gefühlt in jeder Stadt jemanden?" },
+      { cat: "Freunde", q: "Wer von euch organisiert zuverlässig die besten Treffen der Runde?" },
+      { cat: "Freunde", q: "Wer von euch schlägt immer noch eine letzte Runde vor, wenn alle heim wollen?" },
+      { cat: "Freunde", q: "Wer von euch meldet sich im Gruppenchat manchmal tagelang gar nicht?" },
+      { cat: "Freunde", q: "Wer von euch ist der zuverlässigste Ansprechpartner, wenn es brennt?" },
+      { cat: "Freunde", q: "Wer von euch bringt die Runde immer wieder mit alten Geschichten zum Lachen?" },
+      { cat: "Freunde", q: "Wer von euch würde für einen Freund sofort alles stehen und liegen lassen?" },
+      { cat: "Freunde", q: "Wer von euch plant Urlaube bis ins kleinste Detail durch?" },
+      { cat: "Freunde", q: "Wer von euch zieht auf jedem Ausflug die kuriosesten Situationen an?" },
+      { cat: "Freunde", q: "Wer von euch hat das beste Gespür für die Stimmung in der Gruppe?" }
+    ],
+    beziehung: [
+      { cat: "Beziehung", q: "Wer von euch schreibt nach einem Streit als Erste oder Erster wieder eine Nachricht?" },
+      { cat: "Beziehung", q: "Wer von euch ist heimlich am eifersüchtigsten?" },
+      { cat: "Beziehung", q: "Wer von euch verliebt sich am schnellsten Hals über Kopf?" },
+      { cat: "Beziehung", q: "Wer von euch plant schon beim zweiten Date die gemeinsame Wohnung?" },
+      { cat: "Beziehung", q: "Wer von euch merkt sich kleine Details und Jahrestage am besten?" },
+      { cat: "Beziehung", q: "Wer von euch braucht nach einem Treffen erst mal wieder Zeit für sich?" },
+      { cat: "Beziehung", q: "Wer von euch flüstert am liebsten heimliche Insider über den Tisch?" },
+      { cat: "Beziehung", q: "Wer von euch testet andere am ehesten mit einer Fangfrage?" },
+      { cat: "Beziehung", q: "Wer von euch gibt beim Flirten am schnellsten auf oder zieht sich zurück?" },
+      { cat: "Beziehung", q: "Wer von euch merkt sofort, wenn jemand in der Runde auf jemanden steht?" },
+      { cat: "Beziehung", q: "Wer von euch ist beim Thema Liebe am ungeduldigsten?" },
+      { cat: "Beziehung", q: "Wer von euch schickt die riskantesten Nachrichten nachts um halb zwei?" }
+    ],
+    alltag: [
+      { cat: "Alltag", q: "Wer von euch drückt morgens mindestens fünfmal auf den Wecker?" },
+      { cat: "Alltag", q: "Wer von euch hat auf dem Handy über 50 offene Browser-Tabs?" },
+      { cat: "Alltag", q: "Wer von euch schaut nachts um 3 Uhr noch seltsame Dokus?" },
+      { cat: "Alltag", q: "Wer von euch vergisst sofort den Namen, nachdem sich jemand vorgestellt hat?" },
+      { cat: "Alltag", q: "Wer von euch kauft im Supermarkt genau die Dinge, die NICHT auf dem Zettel standen?" },
+      { cat: "Alltag", q: "Wer von euch liest bei neuen Geräten niemals die Anleitung?" },
+      { cat: "Alltag", q: "Wer von euch hat immer irgendwelche Ladekabel, Snacks oder Kleinkram dabei?" },
+      { cat: "Alltag", q: "Wer von euch steht vor dem Kühlschrank und weiß nicht, was er sucht?" },
+      { cat: "Alltag", q: "Wer von euch lässt angefangene Projekte am häufigsten halb fertig liegen?" },
+      { cat: "Alltag", q: "Wer von euch trinkt seinen Kaffee oder sein Getränk, bis es komplett kalt ist?" },
+      { cat: "Alltag", q: "Wer von euch checkt vor dem Schlafengehen noch dreimal, ob alles zu ist?" },
+      { cat: "Alltag", q: "Wer von euch hat den chaotischsten Rucksack oder die chaotischste Tasche?" }
+    ],
+    dumm: [
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal sein Handy gesucht, während er damit telefoniert oder es in der Hand hält?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat an einer Tür gedrückt, auf der riesig 'ZIEHEN' stand?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal das Wort 'was' gesagt, obwohl er nichts gehört hat, sondern nur nicht aufgepasst hat?" },
+      { cat: "Dumm 🤪", q: "Wer von euch ist schon mal gegen eine geschlossene Glas- oder Fliegengittertür gelaufen?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal den Schlüssel in der Tür stecken lassen und sich gefragt, wo er ist?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal 'Guten Appetit' gesagt, als jemand 'Danke' oder 'Dir auch' gesagt hat?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal eine Sache gesucht, die er eine Minute vorher selbst weggeräumt hat?" },
+      { cat: "Dumm 🤪", q: "Wer von euch hat schon mal auf den Fernseher geschaut, als das Bild aus war, und sich gewundert?" }
+    ],
+    suess: [
+      { cat: "Süüß 🥹", q: "Wer von euch freut sich über kleine Aufmerksamkeiten wie ein Kind zu Weihnachten?" },
+      { cat: "Süüß 🥹", q: "Wer von euch wird am schnellsten verlegen und fängt an zu grinsen?" },
+      { cat: "Süüß 🥹", q: "Wer von euch schickt die liebsten und fürsorglichsten Nachrichten?" },
+      { cat: "Süüß 🥹", q: "Wer von euch hat beim Anblick von Welpen, Kätzchen oder Babys sofort weiche Knie?" },
+      { cat: "Süüß 🥹", q: "Wer von euch kuschelt am liebsten unter einer dicken Decke, wenn es draußen kalt ist?" },
+      { cat: "Süüß 🥹", q: "Wer von euch merkt sich, was andere mögen, und bringt es einfach mal so mit?" },
+      { cat: "Süüß 🥹", q: "Wer von euch ist eigentlich ein riesiger Herzensmensch, tut aber manchmal hart?" },
+      { cat: "Süüß 🥹", q: "Wer von euch macht anderen am ehrlichsten und herzlichsten Komplimente?" }
+    ],
+    party: [
+      { cat: "Party 🥳", q: "Wer von euch steht als Erster auf der Tanzfläche und als Letzter wieder auf den Beinen?" },
+      { cat: "Party 🥳", q: "Wer von euch ruft beim Feiern sofort 'Noch eine Runde!'?" },
+      { cat: "Party 🥳", q: "Wer von euch sorgt mit der Musik dafür, dass die Stimmung explodiert?" },
+      { cat: "Party 🥳", q: "Wer von euch hat am nächsten Morgen die lückenhaftesten Erinnerungen an den Abend?" },
+      { cat: "Party 🥳", q: "Wer von euch wird auf jeder Party in die wildesten Gespräche verwickelt?" },
+      { cat: "Party 🥳", q: "Wer von euch macht die besten Party-Fotos und -Videos, die man am nächsten Tag kaum zeigen kann?" },
+      { cat: "Party 🥳", q: "Wer von euch schläft auf dem Sofa ein, während nebenan noch volle Party läuft?" },
+      { cat: "Party 🥳", q: "Wer von euch ist der perfekte Stimmungsmacher, wenn der Abend droht einzuschlafen?" }
+    ],
+    wahrheit_pflicht: [
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch würde bei Wahrheit oder Pflicht immer 'Wahrheit' wählen, weil er keine Angst hat?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch würde bei Wahrheit oder Pflicht sofort 'Pflicht' rufen, egal wie peinlich die Aufgabe ist?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch stellt bei Wahrheit oder Pflicht die fiesesten und spannendsten Aufgaben?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch würde sich am ehesten eine verrückte Pflicht-Aufgabe vor der ganzen Gruppe trauen?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch würde bei einer Wahrheitsfrage am ehesten ausweichen oder ablenken?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch bringt bei Wahrheit oder Pflicht am meisten Mut und Selbstironie mit?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch würde eine Pflicht-Aufgabe ohne Zögern in unter zehn Sekunden durchziehen?" },
+      { cat: "Wahrheit oder Pflicht", q: "Wer von euch hat bei Wahrheit oder Pflicht die meisten Lacher auf seiner Seite?" }
+    ],
+    hass_liebe: [
+      { cat: "🖤", q: "Was hasst du im Alltag sofort – und was liebst du daran trotzdem heimlich?" },
+      { cat: "🖤", q: "Welche Eigenschaft macht dich bei anderen sofort wütend – und was schätzt du an ihr?" },
+      { cat: "🖤", q: "Wann kippt bei dir echte Liebe oder Sympathie am schnellsten in Genervtheit?" },
+      { cat: "🖤", q: "Was ist dein größtes No-Go in Beziehungen – und worauf fährst du sofort ab?" },
+      { cat: "🖤", q: "Welche Gewohnheit anderer bringt dich auf die Palme – und wann drückst du ein Auge zu?" },
+      { cat: "🖤", q: "Was löst bei dir sofort Abneigung aus – und was berührt dich im Gegenzug sofort?" }
+    ],
+    teufel: [
+      { cat: "Teufel 😈", q: "Wer von euch ist am ehesten schwul, bisexuell oder komplett offen für jedes Abenteuer?" },
+      { cat: "Teufel 😈", q: "Wer von euch würde im Zweifel am ehesten einen kleinen Regelbruch riskieren, wenn niemand hinsieht?" },
+      { cat: "Teufel 😈", q: "Wer von euch hat den schrägsten und abseitigsten Humor in der Runde?" },
+      { cat: "Teufel 😈", q: "Wer von euch könnte am ehesten eine komplette Lüge mit eiskaltem Gesicht durchziehen?" },
+      { cat: "Teufel 😈", q: "Wer von euch genießt es heimlich, wenn in der Runde ein bisschen Drama oder Zündstoff aufkommt?" },
+      { cat: "Teufel 😈", q: "Wer von euch würde bei einer richtig gewagten Wette als Erster 'Abgemacht' sagen?" },
+      { cat: "Teufel 😈", q: "Wer von euch ist am ehesten bereit, ein Tabu zu brechen, nur um zu sehen, was passiert?" },
+      { cat: "Teufel 😈", q: "Wer von euch hat die schärfste und frechste Zunge, wenn jemand stichelt?" },
+      { cat: "Teufel 😈", q: "Wer von euch würde in einer heiklen Situation als Letzter die Wahrheit ausplaudern?" },
+      { cat: "Teufel 😈", q: "Wer von euch wirkt nach außen brav, hat aber die wildesten Gedanken?" },
+      { cat: "Teufel 😈", q: "Wer von euch pokert am höchsten, obwohl er gar keine guten Karten hat?" },
+      { cat: "Teufel 😈", q: "Wer von euch würde für 10.000 Euro sofort sein Handy für eine Woche abgeben?" }
+    ]
+  },
+  aiPlayers: [
+    { name: "KI-Lina", avatar: "🦊" },
+    { name: "KI-Mert", avatar: "🦁" },
+    { name: "KI-Sina", avatar: "🚀" },
+    { name: "KI-Kaan", avatar: "⚡" }
+  ]
+};
+
+let myId = "p_" + Math.random().toString(36).slice(2, 8);
+let myAvatar = DATA.emojis[0];
+let voiceEnabled = true;
+try {
+  const savedV = localStorage.getItem("tg_voice_enabled");
+  if (savedV !== null) voiceEnabled = savedV === "true";
+} catch (e) {}
+
+let firebaseUrl = "";
+try { firebaseUrl = localStorage.getItem("tg_firebase_url") || ""; } catch (e) {}
+let currentRoomCode = "";
+let roomData = null;
+let pollInterval = null;
+let roundTimer = null;
+let lastRoundRendered = -1;
+let lastSpokenRound = -1;
+let roundScored = false;
+const memStore = {};
+
+/* Temporärer & dauerhafter Duplikat-Schutz */
+const HISTORY_KEY = "touchgames_asked_clean_v1";
+let sessionAskedSet = new Set();
+
+function getSavedHistory() {
+  const combined = new Set(sessionAskedSet);
+  try {
+    const arr = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || "[]");
+    if (Array.isArray(arr)) arr.forEach(q => combined.add(q));
+  } catch (e) {}
+  try {
+    const arrLocal = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    if (Array.isArray(arrLocal)) arrLocal.forEach(q => combined.add(q));
+  } catch (e) {}
+  return Array.from(combined);
+}
+
+function addToSavedHistory(list) {
+  list.forEach(q => { if (q) sessionAskedSet.add(q); });
+  const arr = Array.from(sessionAskedSet);
+  try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) {}
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) {}
+  updateMemoryInfo();
+}
+
+function resetQuestionHistory() {
+  sessionAskedSet.clear();
+  try { sessionStorage.removeItem(HISTORY_KEY); } catch (e) {}
+  try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+  if (roomData) {
+    roomData.askedHistory = [];
+    saveRoomState(roomData);
+  }
+  updateMemoryInfo();
+}
+
+function getSocialPool(category) {
+  if (category === "all") return Object.values(DATA.questions).flat();
+  return [...(DATA.questions[category] || DATA.questions.witzig)];
+}
+
+function updateMemoryInfo() {
+  const el = document.getElementById("pool-memory-info");
+  const totalPool = getSocialPool("all").length;
+  const totalAsked = new Set([...getSavedHistory(), ...(roomData?.askedHistory || [])]).size;
+  if (el) el.textContent = `Bereits gefragt: ${totalAsked} / ${totalPool}`;
+}
+
+/* Weiß -> Schaltbar zum Schwarz */
+let isDarkTheme = false;
+try { isDarkTheme = localStorage.getItem("tg_theme_mode") === "dark"; } catch (e) {}
+function applyTheme() {
+  document.body.classList.toggle("theme-dark", isDarkTheme);
+  const btn = document.getElementById("theme-btn");
+  if (btn) btn.textContent = isDarkTheme ? "Weiß" : "Schwarz";
+  const meta = document.getElementById("meta-theme");
+  if (meta) meta.setAttribute("content", isDarkTheme ? "#0A0E17" : "#FFFFFF");
+}
+function toggleTheme() {
+  isDarkTheme = !isDarkTheme;
+  try { localStorage.setItem("tg_theme_mode", isDarkTheme ? "dark" : "light"); } catch (e) {}
+  applyTheme();
+}
+
+/* Stimme ein/aus + Vorlesen */
+function applyVoiceBtn() {
+  const btn = document.getElementById("voice-btn");
+  if (btn) {
+    btn.textContent = voiceEnabled ? "Stimme: An" : "Stimme: Aus";
+    btn.classList.toggle("active-pill", voiceEnabled);
+  }
+}
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  try { localStorage.setItem("tg_voice_enabled", String(voiceEnabled)); } catch (e) {}
+  applyVoiceBtn();
+  if (!voiceEnabled && "speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  } else if (voiceEnabled) {
+    speak("Stimme aktiviert.");
+  }
+}
+function speak(text) {
+  if (!voiceEnabled || !text) return;
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      u.rate = 1.03;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+function init() {
+  applyTheme();
+  applyVoiceBtn();
+  updateMemoryInfo();
+  document.getElementById("emoji-grid").innerHTML = DATA.emojis.map((e, idx) =>
+    `<div class="emoji-item ${idx === 0 ? "selected" : ""}" onclick="pickEmoji('${e}', this)">${e}</div>`
+  ).join("");
+
+  document.getElementById("cat-grid").innerHTML = DATA.categories.map(c => `
+    <button class="cat-pill" id="cat-${c.id}" onclick="selectCategory('${c.id}')">${c.title}</button>
+  `).join("");
+
+  updateNetBadge();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("room")) document.getElementById("join-code").value = params.get("room").toUpperCase();
+  } catch (e) {}
+}
+
+function pickEmoji(emoji, el) {
+  myAvatar = emoji;
+  document.getElementById("my-avatar-preview").textContent = emoji;
+  document.querySelectorAll(".emoji-item").forEach(x => x.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+}
+
+function updateNetBadge() {
+  const dot = document.getElementById("net-dot");
+  const lbl = document.getElementById("net-label");
+  dot.classList.toggle("online", !!firebaseUrl);
+  lbl.textContent = firebaseUrl ? "Online" : "Lokal";
+}
+
+function openOnlineModal() {
+  document.getElementById("firebase-url-input").value = firebaseUrl;
+  document.getElementById("firebase-test-msg").textContent = "";
+  document.getElementById("online-modal").classList.add("open");
+}
+function closeOnlineModal() { document.getElementById("online-modal").classList.remove("open"); }
+
+async function saveFirebaseUrl() {
+  const raw = document.getElementById("firebase-url-input").value.trim().replace(/\/+$/, "");
+  const msg = document.getElementById("firebase-test-msg");
+  if (!raw) {
+    firebaseUrl = "";
+    try { localStorage.removeItem("tg_firebase_url"); } catch (e) {}
+    updateNetBadge();
+    msg.textContent = "Lokal aktiv.";
+    return;
+  }
+  msg.textContent = "Teste...";
+  try {
+    const res = await fetch(`${raw}/tg_ping.json`, { method: "PUT", body: JSON.stringify({ ts: Date.now() }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    firebaseUrl = raw;
+    try { localStorage.setItem("tg_firebase_url", firebaseUrl); } catch (e) {}
+    updateNetBadge();
+    msg.textContent = "Online verbunden!";
+    setTimeout(closeOnlineModal, 800);
+  } catch (e) {
+    msg.textContent = "Verbindung fehlgeschlagen.";
+  }
+}
+
+async function saveRoomState(state) {
+  roomData = state;
+  memStore[state.code] = JSON.stringify(state);
+  if (firebaseUrl) {
+    try { await fetch(`${firebaseUrl}/rooms/${state.code}.json`, { method: "PUT", body: JSON.stringify(state) }); } catch (e) {}
+  } else {
+    try { localStorage.setItem("tg_room_" + state.code, JSON.stringify(state)); } catch (e) {}
+  }
+}
+
+async function loadRoomState(code) {
+  if (firebaseUrl) {
+    try { const res = await fetch(`${firebaseUrl}/rooms/${code}.json`); return await res.json(); } catch (e) { return null; }
+  }
+  try {
+    const raw = localStorage.getItem("tg_room_" + code) || memStore[code];
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return memStore[code] ? JSON.parse(memStore[code]) : null;
+  }
+}
+
+function switchView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const exitBtn = document.getElementById("hdr-exit-btn");
+  if (exitBtn) exitBtn.classList.toggle("hidden", id === "view-entry");
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function pickUniqueQuestions(category, totalRounds, roomAskedList = []) {
+  const askedSet = new Set([...getSavedHistory(), ...roomAskedList]);
+  const pool = getSocialPool(category);
+
+  const uniqueMap = new Map();
+  pool.forEach(item => { if (item?.q && !uniqueMap.has(item.q)) uniqueMap.set(item.q, item); });
+  const cleanPool = Array.from(uniqueMap.values());
+
+  const unasked = shuffleArray(cleanPool.filter(item => !askedSet.has(item.q)));
+  let picked = unasked.slice(0, totalRounds);
+
+  if (picked.length < totalRounds) {
+    const pickedSet = new Set(picked.map(x => x.q));
+    const rest = shuffleArray(cleanPool.filter(item => !pickedSet.has(item.q)));
+    picked = [...picked, ...rest.slice(0, totalRounds - picked.length)];
+  }
+
+  const newlyAsked = picked.map(x => x.q);
+  addToSavedHistory(newlyAsked);
+  if (roomData) {
+    roomData.askedHistory = Array.from(new Set([...(roomData.askedHistory || []), ...newlyAsked]));
+  }
+  return picked;
+}
+
+async function createRoom() {
+  const name = document.getElementById("player-name").value.trim() || "Spieler 1";
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+
+  currentRoomCode = code;
+  const initial = {
+    code,
+    hostId: myId,
+    category: "all",
+    questionCount: 8,
+    phase: "lobby",
+    round: 0,
+    questions: [],
+    askedHistory: [],
+    players: {
+      [myId]: { id: myId, name, avatar: myAvatar, score: 0, targetCount: 0, selfVotes: 0, ready: false, isDemo: false }
+    },
+    votes: {},
+    roundLog: []
+  };
+  await saveRoomState(initial);
+  enterLobby();
+}
+
+async function joinRoom() {
+  const code = document.getElementById("join-code").value.trim().toUpperCase();
+  if (code.length < 4) return alert("Bitte 4-stelligen Code eingeben.");
+  const existing = await loadRoomState(code);
+  if (!existing) return alert("Raum nicht gefunden.");
+  const name = document.getElementById("player-name").value.trim() || "Gast";
+  currentRoomCode = code;
+  existing.players[myId] = { id: myId, name, avatar: myAvatar, score: 0, targetCount: 0, selfVotes: 0, ready: false, isDemo: false };
+  await saveRoomState(existing);
+  enterLobby();
+}
+
+function enterLobby() {
+  document.getElementById("lobby-code").textContent = currentRoomCode;
+  switchView("view-lobby");
+  startPolling();
+}
+
+async function exitGame() {
+  clearInterval(pollInterval);
+  clearInterval(roundTimer);
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (roomData && roomData.players && roomData.players[myId]) {
+    delete roomData.players[myId];
+    await saveRoomState(roomData);
+  }
+  roomData = null;
+  currentRoomCode = "";
+  lastRoundRendered = -1;
+  lastSpokenRound = -1;
+  switchView("view-entry");
+}
+
+function copyInviteLink() {
+  const url = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  alert("Link kopiert:\n" + url);
+}
+
+async function selectCategory(catId) {
+  if (!roomData || roomData.hostId !== myId) return;
+  roomData.category = catId;
+  await saveRoomState(roomData);
+  renderState();
+}
+
+async function selectLength(len) {
+  if (!roomData || roomData.hostId !== myId) return;
+  roomData.questionCount = len;
+  await saveRoomState(roomData);
+  renderState();
+}
+
+async function addAiPlayer() {
+  if (!roomData) return;
+  const pCount = Object.keys(roomData.players).length;
+  const tpl = DATA.aiPlayers[(pCount - 1) % DATA.aiPlayers.length];
+  const bid = "ai_" + Math.random().toString(36).slice(2, 6);
+  roomData.players[bid] = { id: bid, name: tpl.name, avatar: tpl.avatar, score: 0, targetCount: 0, selfVotes: 0, ready: false, isDemo: true };
+  await saveRoomState(roomData);
+  renderState();
+}
+
+async function startGame() {
+  if (!roomData) return;
+  if (Object.values(roomData.players).length < 2) await addAiPlayer();
+  const count = roomData.questionCount || 8;
+  roomData.questions = pickUniqueQuestions(roomData.category, count, roomData.askedHistory || []);
+  roomData.round = 0;
+  roomData.phase = "play";
+  roomData.votes = {};
+  roomData.roundLog = [];
+  lastRoundRendered = -1;
+  lastSpokenRound = -1;
+  Object.values(roomData.players).forEach(p => { p.score = 0; p.targetCount = 0; p.selfVotes = 0; p.ready = false; });
+  await saveRoomState(roomData);
+  renderState();
+}
+
+function startPolling() {
+  if (pollInterval) clearInterval(pollInterval);
+  renderState();
+  pollInterval = setInterval(async () => {
+    const fresh = await loadRoomState(currentRoomCode);
+    if (fresh) { roomData = fresh; renderState(); }
+  }, 800);
+}
+
+function renderState() {
+  if (!roomData) return;
+  const players = Object.values(roomData.players);
+  const isHost = roomData.hostId === myId;
+
+  if (roomData.phase === "lobby") {
+    switchView("view-lobby");
+    updateMemoryInfo();
+    document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("selected"));
+    const activeCat = document.getElementById("cat-" + roomData.category);
+    if (activeCat) activeCat.classList.add("selected");
+
+    document.querySelectorAll(".len-pill").forEach(b => b.classList.remove("selected"));
+    const activeLen = document.getElementById("len-" + (roomData.questionCount || 8));
+    if (activeLen) activeLen.classList.add("selected");
+
+    document.getElementById("player-count").textContent = players.length;
+    document.getElementById("lobby-players").innerHTML = players.map(p => `
+      <div class="row-item">
+        <div class="row-left">
+          <div class="mini-ava">${p.avatar}</div>
+          <div style="font-weight:700; font-size:14px;">${p.name} ${p.id === roomData.hostId ? "👑" : ""}</div>
+        </div>
+        <span style="font-size:12px; color:var(--muted);">Bereit</span>
+      </div>
+    `).join("");
+    document.getElementById("btn-start-game").classList.toggle("hidden", !isHost);
+    return;
+  }
+
+  if (roomData.phase === "summary") {
+    switchView("view-summary");
+    renderCreativeSummary(players);
+    return;
+  }
+
+  switchView("view-game");
+  const list = roomData.questions || [];
+  document.getElementById("round-badge").textContent = `Frage ${roomData.round + 1} von ${list.length}`;
+  const item = list[roomData.round] || { cat: "Witzig", q: "Wer von euch startet zuerst?" };
+
+  if (lastRoundRendered !== roomData.round) {
+    lastRoundRendered = roomData.round;
+    roundScored = false;
+    if (item.q) addToSavedHistory([item.q]);
+    setupSocialRound(item, players, isHost);
+  }
+
+  if (lastSpokenRound !== roomData.round) {
+    lastSpokenRound = roomData.round;
+    speak(item.q);
+  }
+
+  updateSmileyPushBars(players);
+  renderReadyBar(players);
+}
+
+function isTextRequiredRound(item) {
+  return (item?.cat || "").includes("🖤");
+}
+
+function hasTypedComment() {
+  const inp = document.getElementById("hl-answer-input");
+  return !!(inp && inp.value.trim().length >= 2);
+}
+
+function hasCompletedMandatoryStep(item) {
+  const hasVote = !!(roomData?.votes && roomData.votes[myId]);
+  if (!hasVote) return false;
+  if (isTextRequiredRound(item)) {
+    return hasTypedComment() || !!(roomData?.hlTyped && roomData.hlTyped[myId] && roomData.hlTyped[myId].trim().length >= 2);
+  }
+  return true;
+}
+
+async function onHateLoveInput() {
+  const st = document.getElementById("hl-status");
+  const ok = hasTypedComment();
+  if (st) {
+    st.textContent = ok ? "Begründung erfasst!" : "Pflichtfeld in 🖤: Bitte kurz etwas tippen!";
+    st.classList.toggle("ok", ok);
+  }
+  if (roomData && roomData.players[myId]) {
+    roomData.hlTyped = roomData.hlTyped || {};
+    roomData.hlTyped[myId] = document.getElementById("hl-answer-input").value.trim();
+    await saveRoomState(roomData);
+  }
+  renderReadyBar(Object.values(roomData?.players || {}));
+}
+
+function setupSocialRound(item, players, isHost) {
+  clearInterval(roundTimer);
+  const needsText = isTextRequiredRound(item);
+  document.getElementById("q-cat-badge").textContent = item.cat || "FRAGE";
+  document.getElementById("q-text").textContent = item.q;
+
+  const hlBox = document.getElementById("hl-input-box");
+  const hlInp = document.getElementById("hl-answer-input");
+  const hlSt = document.getElementById("hl-status");
+  if (hlBox) hlBox.classList.toggle("hidden", !needsText);
+  if (hlInp) hlInp.value = (roomData?.hlTyped?.[myId]) || "";
+  if (hlSt) {
+    const ok = hasTypedComment();
+    hlSt.textContent = ok ? "Begründung erfasst!" : "Pflichtfeld in 🖤: Bitte kurz etwas tippen!";
+    hlSt.classList.toggle("ok", ok);
+  }
+
+  document.getElementById("smiley-push-list").innerHTML = players.map(candidate => `
+    <div class="push-card" id="pcard-${candidate.id}" onclick="pushVoteFor('${candidate.id}')">
+      <div class="push-top">
+        <div class="row-left">
+          <div class="mini-ava">${candidate.avatar}</div>
+          <span>${candidate.name}</span>
+        </div>
+        <span style="font-size:12px; color:var(--muted);" id="pcount-${candidate.id}">0 Stimmen</span>
+      </div>
+      <div class="push-track">
+        <div class="push-fill" id="pfill-${candidate.id}" style="width:0%"></div>
+        <span class="push-runner" id="prun-${candidate.id}" style="margin-left:0%">${candidate.avatar}</span>
+        <span class="push-voters" id="pvoters-${candidate.id}"></span>
+      </div>
+    </div>
+  `).join("");
+
+  updateSmileyPushBars(players);
+
+  if (isHost) {
+    const isDevil = (item.cat || "").includes("Teufel");
+    players.filter(p => p.isDemo).forEach((aiPlayer, idx) => {
+      setTimeout(async () => {
+        if (!roomData || roomData.phase !== "play") return;
+        const pool = isDevil ? players.filter(pl => pl.id !== aiPlayer.id) : players;
+        const targets = pool.length ? pool : players;
+        const target = targets[Math.floor(Math.random() * targets.length)];
+        roomData.votes = roomData.votes || {};
+        roomData.votes[aiPlayer.id] = target.id;
+        await saveRoomState(roomData);
+        updateSmileyPushBars(Object.values(roomData.players));
+      }, 1200 + idx * 1000);
+    });
+  }
+
+  let left = 7;
+  const bar = document.getElementById("timer-bar");
+  const secEl = document.getElementById("timer-sec");
+  bar.style.width = "100%";
+  secEl.textContent = "7s";
+
+  roundTimer = setInterval(async () => {
+    left--;
+    if (left > 0) {
+      bar.style.width = ((left / 7) * 100) + "%";
+      secEl.textContent = left + "s";
+    } else {
+      clearInterval(roundTimer);
+      bar.style.width = "0%";
+      secEl.textContent = "0s";
+      if (isHost && !roundScored) {
+        roundScored = true;
+        await scoreSocialRound();
+      }
+    }
+  }, 1000);
+}
+
+async function pushVoteFor(targetId) {
+  if (!roomData || roomData.phase !== "play") return;
+  roomData.votes = roomData.votes || {};
+  roomData.votes[myId] = targetId;
+  const players = Object.values(roomData.players);
+  updateSmileyPushBars(players);
+  renderReadyBar(players);
+  await saveRoomState(roomData);
+}
+
+function updateSmileyPushBars(players) {
+  const votes = roomData.votes || {};
+  const totalPlayers = Math.max(1, players.length);
+  const myPick = votes[myId];
+
+  players.forEach(candidate => {
+    const voters = players.filter(v => votes[v.id] === candidate.id);
+    const pct = Math.round((voters.length / totalPlayers) * 100);
+    const card = document.getElementById("pcard-" + candidate.id);
+    const fill = document.getElementById("pfill-" + candidate.id);
+    const run = document.getElementById("prun-" + candidate.id);
+    const cnt = document.getElementById("pcount-" + candidate.id);
+    const vEl = document.getElementById("pvoters-" + candidate.id);
+
+    if (card) card.classList.toggle("mine", myPick === candidate.id);
+    if (fill) fill.style.width = pct + "%";
+    if (run) run.style.marginLeft = Math.min(72, pct * 0.72) + "%";
+    if (cnt) cnt.textContent = `${voters.length} ${voters.length === 1 ? "Stimme" : "Stimmen"}`;
+    if (vEl) vEl.textContent = voters.map(v => v.name).join(", ");
+  });
+}
+
+async function scoreSocialRound() {
+  const players = Object.values(roomData.players);
+  const votes = roomData.votes || {};
+
+  const counts = {};
+  players.forEach(p => counts[p.id] = 0);
+  Object.values(votes).forEach(tid => { if (counts[tid] !== undefined) counts[tid]++; });
+
+  let maxV = 0;
+  Object.values(counts).forEach(c => { if (c > maxV) maxV = c; });
+  const majIds = maxV > 0 ? players.filter(p => counts[p.id] === maxV).map(p => p.id) : [];
+
+  majIds.forEach(id => {
+    if (roomData.players[id]) roomData.players[id].targetCount = (roomData.players[id].targetCount || 0) + 1;
+  });
+
+  players.forEach(p => {
+    const picked = votes[p.id];
+    if (picked === p.id) p.selfVotes = (p.selfVotes || 0) + 1;
+    if (picked && majIds.includes(picked)) p.score += 1;
+  });
+
+  const item = (roomData.questions || [])[roomData.round] || {};
+  roomData.roundLog = roomData.roundLog || [];
+  roomData.roundLog.push({
+    cat: item.cat || "Allgemein",
+    q: item.q,
+    majIds,
+    votes: { ...votes },
+    notes: { ...(roomData.hlTyped || {}) }
+  });
+  await saveRoomState(roomData);
+}
+
+function renderReadyBar(players) {
+  document.getElementById("ready-pills").innerHTML = players.map(p => `
+    <span class="r-pill ${p.ready ? "ok" : ""}">
+      ${p.avatar} ${p.name}: ${p.ready ? "Bereit" : "Wartet"}
+    </span>
+  `).join("");
+
+  const curItem = (roomData.questions || [])[roomData.round] || {};
+  const hasVote = !!(roomData.votes && roomData.votes[myId]);
+  const needsText = isTextRequiredRound(curItem);
+  const hasText = !needsText || hasTypedComment() || !!(roomData.hlTyped && roomData.hlTyped[myId] && roomData.hlTyped[myId].trim().length >= 2);
+
+  const me = roomData.players[myId];
+  const btn = document.getElementById("btn-ready");
+  const isLastRound = (roomData.round + 1 >= (roomData.questions || []).length);
+
+  if (!hasVote) {
+    btn.disabled = true;
+    btn.style.opacity = "0.55";
+    btn.textContent = "Pflicht-Tipp: Erst jemanden antippen!";
+  } else if (!hasText) {
+    btn.disabled = true;
+    btn.style.opacity = "0.55";
+    btn.textContent = "Pflichtfeld: Erst etwas schreiben!";
+  } else {
+    btn.disabled = false;
+    btn.style.opacity = "1";
+    if (me && me.ready) {
+      btn.textContent = "Bereit bestätigt (Warte auf andere...)";
+    } else if (isLastRound) {
+      btn.textContent = "Zur Auswertung";
+    } else {
+      btn.textContent = "Bereit für nächste Runde";
+    }
+  }
+}
+
+async function toggleReady() {
+  if (!roomData || !roomData.players[myId]) return;
+  const curItem = (roomData.questions || [])[roomData.round] || {};
+  if (!hasCompletedMandatoryStep(curItem)) {
+    if (isTextRequiredRound(curItem) && !hasTypedComment()) {
+      const inp = document.getElementById("hl-answer-input");
+      if (inp) inp.focus();
+    }
+    return;
+  }
+  roomData.players[myId].ready = !roomData.players[myId].ready;
+
+  if (roomData.players[myId].ready && roomData.hostId === myId) {
+    Object.values(roomData.players).forEach(p => { if (p.isDemo) p.ready = true; });
+  }
+
+  await saveRoomState(roomData);
+  renderReadyBar(Object.values(roomData.players));
+  checkAllReady();
+}
+
+async function checkAllReady() {
+  if (!roomData || roomData.hostId !== myId) return;
+  const players = Object.values(roomData.players);
+  if (!players.every(p => p.ready)) return;
+
+  clearInterval(roundTimer);
+  if (!roundScored) {
+    roundScored = true;
+    await scoreSocialRound();
+  }
+
+  const isLastRound = (roomData.round + 1 >= (roomData.questions || []).length);
+  if (isLastRound) {
+    roomData.phase = "summary";
+    await saveRoomState(roomData);
+    renderState();
+    return;
+  }
+
+  roomData.round++;
+  roomData.votes = {};
+  roomData.hlTyped = {};
+  players.forEach(p => p.ready = false);
+  await saveRoomState(roomData);
+  renderState();
+}
+
+/* ==========================================================================
+   KREATIVE AUSWERTUNG MIT AWARDS & SUPERLATIVEN
+   ========================================================================== */
+let lastSummaryText = "";
+
+function renderCreativeSummary(players) {
+  const logs = roomData.roundLog || [];
+  const totalRounds = Math.max(1, logs.length || (roomData.questions || []).length || 1);
+  const sortedByScore = [...players].sort((a, b) => b.score - a.score);
+  const sortedByTarget = [...players].sort((a, b) => (b.targetCount || 0) - (a.targetCount || 0));
+  const sortedBySelf = [...players].sort((a, b) => (b.selfVotes || 0) - (a.selfVotes || 0));
+  const outsider = [...players].sort((a, b) => a.score - b.score)[0] || players[0];
+
+  // Häufigste Tipp-Verbindung ("A tippt ständig auf B") berechnen
+  const pairCounts = {};
+  logs.forEach(entry => {
+    const vMap = entry.votes || {};
+    Object.entries(vMap).forEach(([voterId, targetId]) => {
+      if (voterId !== targetId && roomData.players[voterId] && roomData.players[targetId]) {
+        const key = `${voterId}->${targetId}`;
+        pairCounts[key] = (pairCounts[key] || 0) + 1;
+      }
+    });
+  });
+  let topPairText = "Ausgeglichene Tipps";
+  let topPairSub = "Keine einseitige Fixierung";
+  let bestPairN = 0;
+  Object.entries(pairCounts).forEach(([k, cnt]) => {
+    if (cnt > bestPairN) {
+      bestPairN = cnt;
+      const [vId, tId] = k.split("->");
+      const vP = roomData.players[vId];
+      const tP = roomData.players[tId];
+      topPairText = `${vP.name} → ${tP.name}`;
+      topPairSub = `${cnt}× direkt im Visier`;
+    }
+  });
+
+  const winner = sortedByScore[0] || players[0];
+  const magnet = sortedByTarget[0] || players[0];
+  const honest = sortedBySelf[0] || players[0];
+  const second = sortedByScore[1];
+  const gap = second ? (winner.score - second.score) : winner.score;
+
+  const winQuote = Math.round(((winner.score || 0) / totalRounds) * 100);
+  const roastText = second && gap === 0
+    ? `Fotofinish an der Spitze: ${winner.name} und ${second.name} liegen mit ${winner.score} Punkten exakt gleichauf und kennen die Gruppe gleich gut.`
+    : `${winner.name} durchschaut diese Runde am besten (${winQuote}% Mehrheitstreffer) und holt sich mit ${winner.score} Punkten den Gesamtsieg.`;
+
+  document.getElementById("winner-name").textContent = `${winner.name} ${winner.avatar}`;
+  document.getElementById("award-roast").textContent = roastText;
+
+  document.getElementById("superlative-grid").innerHTML = `
+    <div class="sup-card">
+      <div class="sup-role">&#x1F3AF; Gruppen-Magnet</div>
+      <div class="sup-val">${magnet.avatar} ${magnet.name}</div>
+      <div class="sup-sub">${magnet.targetCount || 0}× im Fokus der Runde</div>
+    </div>
+    <div class="sup-card">
+      <div class="sup-role">&#x1F64B; Selbst-Bekenner</div>
+      <div class="sup-val">${honest.avatar} ${honest.name}</div>
+      <div class="sup-sub">${honest.selfVotes || 0}× auf sich selbst getippt</div>
+    </div>
+    <div class="sup-card">
+      <div class="sup-role">&#x1F50D; Haupt-Verdacht</div>
+      <div class="sup-val">${topPairText}</div>
+      <div class="sup-sub">${topPairSub}</div>
+    </div>
+    <div class="sup-card">
+      <div class="sup-role">&#x1F9E0; Eigener Kopf</div>
+      <div class="sup-val">${outsider.avatar} ${outsider.name}</div>
+      <div class="sup-sub">Tippt oft gegen den Strom (${outsider.score || 0} Pkt.)</div>
+    </div>
+  `;
+
+  lastSummaryText = `${roastText} Gruppen-Magnet war ${magnet.name} mit ${magnet.targetCount || 0} Treffern. ${bestPairN > 0 ? `Am häufigsten tippte ${topPairText.replace("→", "auf")}.` : ""}`;
+
+  document.getElementById("summary-players").innerHTML = sortedByScore.map((p, idx) => {
+    const rate = Math.round(((p.score || 0) / totalRounds) * 100);
+    const tCount = p.targetCount || 0;
+    const sCount = p.selfVotes || 0;
+    const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+    return `
+      <div class="row-item">
+        <div class="row-left">
+          <span style="font-size:15px; font-weight:800;">${medal}</span>
+          <div class="mini-ava">${p.avatar}</div>
+          <div>
+            <div style="font-size:14px; font-weight:700;">${p.name}</div>
+            <div class="meter-track"><div class="meter-fill" style="width:${rate}%"></div></div>
+            <div>
+              <span class="stat-chip">${rate}% Quote</span>
+              <span class="stat-chip">${tCount}× gewählt</span>
+              <span class="stat-chip">${sCount}× selbst</span>
+            </div>
+          </div>
+        </div>
+        <strong style="font-size:15px; color:var(--accent);">${p.score || 0} Pkt.</strong>
+      </div>
+    `;
+  }).join("");
+
+  // Runden-Chronik: Jede Frage + Mehrheits-Gewinner + eingetragene 🖤-Statements
+  document.getElementById("summary-chronicle").innerHTML = logs.length
+    ? logs.map((entry, idx) => {
+        const majNames = (entry.majIds || [])
+          .map(id => roomData.players[id]?.name)
+          .filter(Boolean)
+          .join(", ") || "Unentschieden";
+
+        const noteLines = Object.entries(entry.notes || {})
+          .filter(([, txt]) => txt && txt.trim().length > 0)
+          .map(([pid, txt]) => {
+            const pObj = roomData.players[pid];
+            return `<div><strong>${pObj ? pObj.name : "Spieler"}:</strong> „${txt}“</div>`;
+          }).join("");
+
+        return `
+          <div class="chronicle-item">
+            <div class="chronicle-q">${idx + 1}. ${entry.q}</div>
+            <div class="chronicle-meta">Kategorie: <strong>${entry.cat}</strong> &bull; Mehrheit: <strong>${majNames}</strong></div>
+            ${noteLines ? `<div class="chronicle-notes">${noteLines}</div>` : ""}
+          </div>
+        `;
+      }).join("")
+    : `<div style="font-size:13px; color:var(--muted);">Noch keine Rundendaten vorhanden.</div>`;
+}
+
+function speakSummary() {
+  if (lastSummaryText) speak(lastSummaryText);
+}
+
+async function backToLobby() {
+  if (!roomData) return;
+  if (roomData.hostId === myId) {
+    await startGame();
+  } else {
+    roomData.phase = "lobby";
+    await saveRoomState(roomData);
+    renderState();
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
